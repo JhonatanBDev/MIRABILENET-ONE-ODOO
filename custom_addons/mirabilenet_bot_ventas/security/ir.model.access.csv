@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mirabilenet_bot_photo_admin,mirabilenet.bot.photo admin,model_mirabilenet_bot_photo,base.group_system,1,1,1,1
+access_mirabilenet_digicorp_purchase_user,mirabilenet.digicorp.purchase user,model_mirabilenet_digicorp_purchase,base.group_user,1,0,0,0
+access_mirabilenet_digicorp_purchase_admin,mirabilenet.digicorp.purchase admin,model_mirabilenet_digicorp_purchase,base.group_system,1,1,1,1
+access_mirabilenet_monthly_payment_user,mirabilenet.monthly.payment user,model_mirabilenet_monthly_payment,base.group_user,1,0,0,0
+access_mirabilenet_monthly_payment_admin,mirabilenet.monthly.payment admin,model_mirabilenet_monthly_payment,base.group_system,1,1,1,1

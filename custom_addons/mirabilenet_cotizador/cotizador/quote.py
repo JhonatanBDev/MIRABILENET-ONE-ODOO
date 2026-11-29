@@ -25,6 +25,8 @@ class Linea:
     recargo: Decimal = None         # interno
     stock_ciudad: int = None        # interno
     motivo: str = None              # interno: por qué se eligió
+    origen: str = None              # interno: «digicorp» (se compra) o «mirabilenet» (almacén propio)
+    cantidad_compra: Decimal = None # interno: ítems a pedir a DigiCorp (rollos, bolsas...)
     alertas: list = field(default_factory=list)
 
     @property

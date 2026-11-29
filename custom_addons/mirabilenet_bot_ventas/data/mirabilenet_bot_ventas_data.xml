@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Agenda de instalaciones que ofrece el bot (se cambian en Parámetros del sistema). -->
+        <record id="param_cupos_por_franja" model="ir.config_parameter">
+            <field name="key">mirabilenet_bot_ventas.cupos_por_franja</field>
+            <field name="value">3</field>
+        </record>
+        <record id="param_dias_laborables" model="ir.config_parameter">
+            <field name="key">mirabilenet_bot_ventas.dias_laborables</field>
+            <field name="value">0,1,2,3,4,5</field>
+        </record>
+        <record id="param_dias_minimos" model="ir.config_parameter">
+            <field name="key">mirabilenet_bot_ventas.dias_minimos</field>
+            <field name="value">1</field>
+        </record>
+        <record id="param_anticipo" model="ir.config_parameter">
+            <field name="key">mirabilenet_bot_ventas.anticipo</field>
+            <field name="value">0.5</field>
+        </record>
+    </data>
+</odoo>

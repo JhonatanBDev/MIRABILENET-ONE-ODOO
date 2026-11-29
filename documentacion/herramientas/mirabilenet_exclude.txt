@@ -23,6 +23,8 @@ __pycache__/
 /documentacion/MIGRACION_ODOO19.md
 # Proyecto de grado (documento personal): no va a GitHub.
 /documentacion/PROYECTO-DE-GRADO-*
+/documentacion/PROYECTO DE GRADO*
+/documentacion/PROYECTO_DE_GRADO*
 /documentacion/proyecto_de_grado/
 # Archivos temporales de Office (aparecen mientras el documento esta abierto).
 ~$*

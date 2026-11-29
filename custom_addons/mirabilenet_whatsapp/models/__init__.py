@@ -17,3 +17,4 @@ from . import mirabilenet_conversation_message
 from . import mirabilenet_n8n_event
 from . import crm_lead
 from . import mirabilenet_n8n_api
+from . import mirabilenet_simulator

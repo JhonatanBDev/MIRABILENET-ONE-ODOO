@@ -1,4 +1,6 @@
+import time
 import uuid
+from datetime import timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
@@ -120,7 +122,13 @@ class MiraSiatEvent(models.Model):
                 raise UserError(_("Solo se cierra una contingencia activa."))
             vals = {"state": "closed"}
             if event.kind == "live":
-                vals["end_at"] = fields.Datetime.now()
+                end = fields.Datetime.now()
+                if event.start_at and end <= event.start_at:
+                    # El SIN rechaza un evento que empieza y termina en el mismo segundo
+                    # (981: rango de fechas inválido). Fields.Datetime va al segundo.
+                    time.sleep(1)
+                    end = max(fields.Datetime.now(), event.start_at + timedelta(seconds=1))
+                vals["end_at"] = end
             event.sudo().with_context(mira_siat_internal=True).write(vals)
             service._audit("event.close", event)
         return True

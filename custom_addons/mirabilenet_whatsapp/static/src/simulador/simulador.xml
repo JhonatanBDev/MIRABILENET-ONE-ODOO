@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mirabilenet_whatsapp.Simulator">
+        <div class="o_mrb_sim h-100 d-flex">
+            <aside class="o_mrb_sim_side p-3 border-end">
+                <h4 class="mb-1">Simulador de WhatsApp</h4>
+                <p class="text-muted small">Escribe como si fueras el contacto. El mensaje pasa por
+                    n8n y el asistente responde igual que en producción, pero nada sale a WhatsApp.</p>
+                <label class="form-label small fw-bold mb-1">Número del contacto</label>
+                <input class="form-control mb-1" t-att-value="state.contact" t-on-change="changeContact"/>
+                <div class="small text-muted mb-2">Un número que no es cliente prueba <b>ventas</b>; el de un cliente prueba <b>soporte</b>.</div>
+                <t t-if="state.clients.length">
+                    <select class="form-select form-select-sm mb-3" t-on-change="pickClient">
+                        <option value="">Usar el número de un cliente…</option>
+                        <option t-foreach="state.clients" t-as="c" t-key="c_index" t-att-value="c.numero">
+                            <t t-esc="c.nombre"/> (<t t-esc="c.region"/>)
+                        </option>
+                    </select>
+                </t>
+                <label class="form-label small fw-bold mb-1">Sucursal que recibe el mensaje</label>
+                <select class="form-select mb-3" t-on-change="changeRegion">
+                    <option t-foreach="state.regions" t-as="r" t-key="r.id" t-att-value="r.id"
+                            t-att-selected="r.id === state.region"><t t-esc="r.nombre"/></option>
+                </select>
+                <div class="small mb-3">
+                    <div>Contacto: <b t-esc="state.client || 'prospecto (no es cliente)'"/></div>
+                    <div>Atiende: <b t-esc="state.convState === 'bot' ? 'el asistente' : state.convState === 'humano' ? 'una persona' : 'cerrada'"/></div>
+                </div>
+                <button class="btn btn-outline-danger w-100" t-on-click="reset">
+                    <i class="fa fa-refresh me-1"/> Reiniciar chat
+                </button>
+                <div class="small text-muted mt-2">Borra los mensajes y lo que el asistente creó en esta prueba
+                    (cotizaciones, altas, consultas) para empezar de cero.</div>
+            </aside>
+            <section class="o_mrb_sim_phone d-flex flex-column flex-grow-1">
+                <header class="o_mrb_sim_head d-flex align-items-center px-3">
+                    <div class="o_mrb_sim_avatar me-2">M</div>
+                    <div>
+                        <div class="fw-bold">MIRABILENET</div>
+                        <div class="small" t-if="state.waiting">escribiendo…</div>
+                        <div class="small" t-else="">en línea</div>
+                    </div>
+                </header>
+                <div class="o_mrb_sim_list flex-grow-1 px-3 py-2" t-ref="list">
+                    <div t-if="!state.messages.length" class="o_mrb_sim_empty">
+                        Escribe un mensaje para empezar, por ejemplo «hola» o «quiero cámaras para mi casa».
+                    </div>
+                    <t t-foreach="state.messages" t-as="m" t-key="m.id">
+                        <div t-attf-class="o_mrb_sim_row {{ m.de === 'contacto' ? 'o_out' : 'o_in' }}">
+                            <div class="o_mrb_sim_bubble">
+                                <div t-if="m.de === 'persona'" class="o_mrb_sim_who">Persona del equipo</div>
+                                <t t-if="m.tipo === 'ubicacion' and m.ubicacion">
+                                    <a t-att-href="mapUrl(m)" target="_blank" class="o_mrb_sim_loc">
+                                        <i class="fa fa-map-marker me-1"/> Ubicación compartida
+                                    </a>
+                                </t>
+                                <t t-if="m.archivo">
+                                    <t t-if="m.archivo.mime.startsWith('image/') and m.archivo.url">
+                                        <a t-att-href="m.archivo.url" target="_blank"><img class="o_mrb_sim_img" t-att-src="m.archivo.url"/></a>
+                                    </t>
+                                    <t t-else="">
+                                        <a t-att-href="m.archivo.url or '#'" target="_blank" class="o_mrb_sim_doc">
+                                            <i class="fa fa-file-pdf-o me-2"/><t t-esc="m.archivo.nombre"/>
+                                        </a>
+                                    </t>
+                                </t>
+                                <div t-if="m.texto" class="o_mrb_sim_text"><t t-out="format(m.texto)"/></div>
+                                <div t-if="m.botones" class="o_mrb_sim_buttons">
+                                    <span t-foreach="m.botones" t-as="b" t-key="b_index" class="o_mrb_sim_btn" t-esc="b"/>
+                                </div>
+                                <div class="o_mrb_sim_meta">
+                                    <span t-if="m.estado === 'fallido'" class="text-danger me-1" t-att-title="m.error">no enviado</span>
+                                    <t t-esc="m.hora"/>
+                                    <i t-if="m.de === 'contacto'" class="fa fa-check ms-1 o_mrb_sim_tick"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-if="state.waiting" class="o_mrb_sim_row o_in">
+                        <div class="o_mrb_sim_bubble o_mrb_sim_typing"><span/><span/><span/></div>
+                    </div>
+                </div>
+                <div t-if="state.showLocation" class="o_mrb_sim_locbox d-flex gap-2 align-items-center px-3 py-2">
+                    <span class="small">Latitud</span><input class="form-control form-control-sm" t-model="state.lat"/>
+                    <span class="small">Longitud</span><input class="form-control form-control-sm" t-model="state.lng"/>
+                    <button class="btn btn-sm btn-success" t-on-click="sendLocation">Enviar ubicación</button>
+                </div>
+                <footer class="o_mrb_sim_foot d-flex align-items-end gap-2 px-3 py-2">
+                    <button class="btn btn-link o_mrb_sim_icon" title="Compartir ubicación"
+                            t-on-click="() => state.showLocation = !state.showLocation">
+                        <i class="fa fa-map-marker"/>
+                    </button>
+                    <button class="btn btn-link o_mrb_sim_icon" title="Enviar foto (comprobante o módem)"
+                            t-on-click="pickImage">
+                        <i class="fa fa-camera"/>
+                    </button>
+                    <input type="file" accept="image/*,application/pdf" class="d-none" t-ref="file"
+                           t-on-change="onImage"/>
+                    <textarea class="form-control o_mrb_sim_input" rows="1" t-ref="input" t-model="state.text"
+                              placeholder="Escribe un mensaje" t-on-keydown="onKeydown"/>
+                    <button class="btn o_mrb_sim_send" t-att-disabled="state.sending" t-on-click="() => this.send()" title="Enviar">
+                        <i class="fa fa-paper-plane"/>
+                    </button>
+                </footer>
+            </section>
+        </div>
+    </t>
+</templates>

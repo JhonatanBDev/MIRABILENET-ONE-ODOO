@@ -2,6 +2,8 @@
 totales de MIRABILENET (IVA + IT sobre el subtotal, según el modo con que se armó)."""
 from datetime import timedelta
 
+import re
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -186,6 +188,46 @@ class SaleOrder(models.Model):
             return ("%g" % (value or 0)).replace(".", ",")
         return "{:,.2f}".format(value or 0).replace(",", "X").replace(".", ",").replace("X", ".")
 
+    def _mirabilenet_cot_cable_info(self):
+        """(metros por cámara, precio del metro adicional) o None si no es de cámaras.
+        El metro adicional suma el cable UTP, su parte de cable canal y el tendido."""
+        self.ensure_one()
+        lines = self.order_line.filtered(lambda l: not l.display_type)
+        cams = sum(l.product_uom_qty for l in lines if l.mirabilenet_cot_group == "equipos"
+                   and re.search(r"C[AÁ]MARA", l.name or "", re.I))
+        utp = lines.filtered(lambda l: l.mirabilenet_cot_group == "materiales"
+                             and l.mirabilenet_cot_unit == "m" and "UTP" in (l.name or "").upper())
+        if not cams or not utp:
+            return None
+        meters = sum(utp.mapped("product_uom_qty"))
+        canal = lines.filtered(lambda l: l.mirabilenet_cot_group == "materiales"
+                               and l.mirabilenet_cot_unit == "m" and "CANAL" in (l.name or "").upper())
+        labor = lines.filtered(lambda l: l.mirabilenet_cot_group == "mano_obra"
+                               and l.mirabilenet_cot_unit == "m")
+        per_meter = utp[0].price_unit + (labor[:1].price_unit if labor else 0) + (
+            canal[:1].price_unit * sum(canal.mapped("product_uom_qty")) / meters if canal and meters else 0)
+        if self.mirabilenet_cot_invoice:
+            per_meter *= 1 + (self.mirabilenet_cot_iva_rate or 0) + (self.mirabilenet_cot_it_rate or 0)
+        return round(meters / cams), round(per_meter, 2)
+
+    def _mirabilenet_cot_customer_caption(self):
+        """Lo que acompaña al PDF para el cliente: corto, sin el detalle de equipos."""
+        self.ensure_one()
+        currency = self.currency_id.symbol or "Bs"
+        lines = [_("Ahí le paso su cotización de *%(t)s* (%(n)s).",
+                   t=self.mirabilenet_cot_title or _("equipos"), n=self.name),
+                 _("Total: %(c)s %(t)s%(f)s", c=currency,
+                   t=self.mirabilenet_cot_fmt(self.mirabilenet_cot_total),
+                   f=_(" con factura") if self.mirabilenet_cot_invoice else "")
+                 + (_(" · válida hasta el %s", self.validity_date.strftime("%d/%m/%Y"))
+                    if self.validity_date else "")]
+        cable = self._mirabilenet_cot_cable_info()
+        if cable:
+            lines.append(_("Por cámara está calculado con %(m)s m de cable; si se requiere más, "
+                           "el metro adicional está a %(c)s %(p)s.", m=cable[0], c=currency,
+                           p=self.mirabilenet_cot_fmt(cable[1])))
+        return "\n".join(lines)
+
     def _mirabilenet_cot_whatsapp_summary(self):
         """Resumen corto para pegar en WhatsApp (sin datos internos)."""
         self.ensure_one()
@@ -217,6 +259,14 @@ class SaleOrderLine(models.Model):
                                            help="-1 = sin verificar.")
     mirabilenet_cot_reason = fields.Char(string="Por qué se eligió (interno)")
     mirabilenet_cot_alerts = fields.Text(string="Alertas (internas)")
+    mirabilenet_cot_supply = fields.Selection(
+        [("digicorp", "DigiCorp (se compra)"), ("mirabilenet", "Almacén de la regional")],
+        string="De dónde sale",
+        help="DigiCorp: se carga al carrito y lo paga el gerente. Almacén de la regional: "
+             "material que siempre tenemos (UTP, conectores, cable canal, fuentes).")
+    mirabilenet_cot_purchase_qty = fields.Float(
+        string="Ítems a pedir a DigiCorp",
+        help="Cantidad en la presentación de DigiCorp (rollos, bolsas, unidades).")
 
     # Los precios de una cotización armada no cambian al abrirla, al cambiar la cantidad ni al
     # duplicarla: lo que se le ofreció al cliente se respeta.

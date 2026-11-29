@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_ocr_webhook_url" model="ir.config_parameter">
+            <field name="key">mirabilenet_bot_ventas.ocr_webhook_url</field>
+            <field name="value">http://n8n:5678/webhook/mirabilenet-ocr-comprobante</field>
+        </record>
+        <record id="param_trabajos_por_tecnico_franja" model="ir.config_parameter">
+            <field name="key">mirabilenet_bot_ventas.trabajos_por_tecnico_franja</field>
+            <field name="value">2</field>
+        </record>
+        <record id="project_instalaciones" model="project.project">
+            <field name="name">Instalaciones de equipos</field>
+        </record>
+        <!-- Plantillas de Meta de los avisos nuevos (el texto vive en Meta). -->
+        <record id="staff_tpl_instalacion_asignada" model="mirabilenet.staff.template">
+            <field name="kind">instalacion_asignada</field>
+            <field name="meta_name">instalacion_asignada</field>
+            <field name="variables">persona, referencia, cliente, telefono, direccion, horario, detalle, mapa</field>
+            <field name="buttons">recibido, terminada</field>
+        </record>
+        <record id="staff_tpl_instalacion_cancelada" model="mirabilenet.staff.template">
+            <field name="kind">instalacion_cancelada</field>
+            <field name="meta_name">instalacion_suspendida</field>
+            <field name="variables">persona, referencia, cliente, horario, nota</field>
+        </record>
+        <record id="staff_tpl_anticipo_verificar" model="mirabilenet.staff.template">
+            <field name="kind">anticipo_verificar</field>
+            <field name="meta_name">anticipo_verificar</field>
+            <field name="variables">persona, referencia, cliente, monto, lectura, resultado, enlace</field>
+            <field name="buttons">pago_llego, pago_no_llego</field>
+        </record>
+    </data>
+    <record id="cron_anticipo_ocr" model="ir.cron">
+        <field name="name">MIRABILENET: leer comprobantes de anticipo</field>
+        <field name="model_id" ref="mirabilenet_whatsapp.model_mirabilenet_whatsapp_proof"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_anticipo_ocr()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active">True</field>
+    </record>
+    <record id="cron_foto_equipo" model="ir.cron">
+        <field name="name">MIRABILENET: mirar fotos del módem (soporte)</field>
+        <field name="model_id" ref="model_mirabilenet_bot_photo"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_analyze()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active">True</field>
+    </record>
+    <record id="cron_compra_digicorp" model="ir.cron">
+        <field name="name">MIRABILENET: cargar compras al carrito de DigiCorp</field>
+        <field name="model_id" ref="model_mirabilenet_digicorp_purchase"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

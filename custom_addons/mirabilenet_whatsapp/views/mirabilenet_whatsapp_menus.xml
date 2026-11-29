@@ -39,8 +39,12 @@
               parent="menu_mirabilenet_whatsapp" action="action_mirabilenet_case" sequence="2"/>
     <menuitem id="menu_mirabilenet_proofs" name="Comprobantes"
               parent="menu_mirabilenet_whatsapp" action="action_mirabilenet_proof" sequence="3"/>
+    <record id="action_mirabilenet_simulator_chat" model="ir.actions.client">
+        <field name="name">Simulador</field>
+        <field name="tag">mirabilenet_whatsapp.simulador</field>
+    </record>
     <menuitem id="menu_mirabilenet_simulator" name="Simulador"
-              parent="menu_mirabilenet_whatsapp" action="action_mirabilenet_chat_simulate"
+              parent="menu_mirabilenet_whatsapp" action="action_mirabilenet_simulator_chat"
               sequence="4" groups="group_mirabilenet_whatsapp_operator"/>
     <menuitem id="menu_mirabilenet_promos" name="Promociones"
               parent="menu_mirabilenet_whatsapp" action="action_mirabilenet_promo"

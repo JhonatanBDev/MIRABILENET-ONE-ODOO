@@ -85,7 +85,10 @@ class MirabilenetConversationMessage(models.Model):
                 conversation.write({"last_outgoing_at": now})
 
             if conversation.channel == "simulador":
-                done("sim-out-%d" % message.id)
+                # El simulador conserva el archivo (PDF, QR) para mostrarlo en el chat.
+                message.write({"state": "enviado", "sent_at": now, "error_detail": False,
+                               "external_id": "sim-out-%d" % message.id})
+                conversation.write({"last_outgoing_at": now})
                 continue
             if settings.test_mode:
                 done("modo-prueba-%d" % message.id)

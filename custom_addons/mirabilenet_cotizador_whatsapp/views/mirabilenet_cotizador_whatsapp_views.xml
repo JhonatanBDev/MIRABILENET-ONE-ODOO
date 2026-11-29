@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_mirabilenet_region_form_cot_city" model="ir.ui.view">
+        <field name="name">mirabilenet.region.form.cot.city</field>
+        <field name="model">mirabilenet.region</field>
+        <field name="inherit_id" ref="mirabilenet_base.view_mirabilenet_region_form"/>
+        <field name="arch" type="xml">
+            <field name="currency_id" position="after">
+                <field name="mirabilenet_cot_city_id"/>
+            </field>
+        </field>
+    </record>
     <record id="view_order_form_mirabilenet_cot_whatsapp" model="ir.ui.view">
         <field name="name">sale.order.form.mirabilenet.cot.whatsapp</field>
         <field name="model">sale.order</field>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mirabilenet_service_form_paid_until" model="ir.ui.view">
+        <field name="name">mirabilenet.service.form.paid.until</field>
+        <field name="model">mirabilenet.service</field>
+        <field name="inherit_id" ref="mirabilenet_isp.view_mirabilenet_service_form"/>
+        <field name="arch" type="xml">
+            <field name="payment_mode" position="after">
+                <field name="mirabilenet_paid_until"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_mirabilenet_monthly_payment_list" model="ir.ui.view">
+        <field name="name">mirabilenet.monthly.payment.list</field>
+        <field name="model">mirabilenet.monthly.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'pagado'" decoration-danger="state == 'rechazado'"
+                  decoration-info="state == 'revision'">
+                <field name="name"/>
+                <field name="create_date" string="Pedido"/>
+                <field name="partner_id"/>
+                <field name="region_id"/>
+                <field name="payment_mode"/>
+                <field name="period_label"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="identified_by"/>
+                <field name="state"/>
+                <field name="simulated" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mirabilenet_monthly_payment_form" model="ir.ui.view">
+        <field name="name">mirabilenet.monthly.payment.form</field>
+        <field name="model">mirabilenet.monthly.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="state" widget="statusbar"/></header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="service_id"/>
+                            <field name="region_id"/>
+                            <field name="payment_mode"/>
+                            <field name="identified_by"/>
+                            <field name="contact"/>
+                        </group>
+                        <group>
+                            <field name="period_label"/>
+                            <field name="months"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="monthly_price"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="proof_id"/>
+                            <field name="confirmed_by"/>
+                            <field name="confirmed_at"/>
+                            <field name="simulated" invisible="not simulated"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mirabilenet_monthly_payment_search" model="ir.ui.view">
+        <field name="name">mirabilenet.monthly.payment.search</field>
+        <field name="model">mirabilenet.monthly.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="name"/>
+                <filter name="pendientes" string="Por confirmar" domain="[('state', 'in', ('esperando', 'revision'))]"/>
+                <filter name="reales" string="Sin pruebas" domain="[('simulated', '=', False)]"/>
+                <group>
+                    <filter name="g_region" string="Región" context="{'group_by': 'region_id'}"/>
+                    <filter name="g_state" string="Estado" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mirabilenet_monthly_payment" model="ir.actions.act_window">
+        <field name="name">Mensualidades por WhatsApp</field>
+        <field name="res_model">mirabilenet.monthly.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_reales': 1}</field>
+    </record>
+
+    <menuitem id="menu_mirabilenet_monthly_payment" name="Mensualidades (bot)"
+              parent="mirabilenet_whatsapp.menu_mirabilenet_whatsapp"
+              action="action_mirabilenet_monthly_payment" sequence="11"/>
+
+    <record id="view_mirabilenet_proof_form_monthly" model="ir.ui.view">
+        <field name="name">mirabilenet.whatsapp.proof.form.monthly</field>
+        <field name="model">mirabilenet.whatsapp.proof</field>
+        <field name="inherit_id" ref="mirabilenet_whatsapp.view_mirabilenet_proof_form"/>
+        <field name="arch" type="xml">
+            <field name="charge_id" position="after">
+                <field name="monthly_payment_id" invisible="not monthly_payment_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

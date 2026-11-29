@@ -43,6 +43,7 @@ class Material:
     unidad: str = "u"
     unidad_compra: Decimal = Decimal("1")
     opcional: bool = False     # sin stock suficiente en la ciudad: se quita del kit
+    propio: bool = False       # lo tenemos siempre en el almacén de la regional (no se compra)
 
 
 @dataclass
@@ -50,6 +51,7 @@ class Tarifa:
     precio: Decimal
     unidad: str
     descripcion: str
+    revisada: bool = True      # False: precio de ejemplo, la cotización espera a un asesor
 
 
 @dataclass

@@ -1,6 +1,6 @@
 {
     "name": "MIRABILENET: WhatsApp",
-    "version": "19.0.2.0.0",
+    "version": "19.0.2.1.0",
     "summary": "Avisos de cobro, conversaciones y la API que usan los flujos de n8n",
     "description": "Bandeja de salida de avisos de cobro por la API de la nube de Meta: "
                    "plantillas aprobadas, consentimiento, bajas, horario, tope diario e "
@@ -34,6 +34,11 @@
         "views/mirabilenet_retention_promo_views.xml",
         "views/mirabilenet_whatsapp_menus.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "mirabilenet_whatsapp/static/src/simulador/*",
+        ],
+    },
     "application": False,
     "installable": True,
 }

@@ -1,8 +1,15 @@
+import time
+
 from odoo import _, api, fields, models
 
 from ..whatsapp import n8n
 
 MAX_EVENT_ATTEMPTS = 4
+#: Cuánto puede quedarse esperando la tarea programada a que venzan los segundos de
+#: agrupación, en vez de dejarlo para la vuelta siguiente. Los procesos de tareas de Odoo
+#: solo despiertan para un aviso «a tal hora» cada 60 s (SLEEP_INTERVAL del servidor): sin
+#: esta espera, el asistente tardaba hasta un minuto en recibir el mensaje.
+INLINE_WAIT_SECONDS = 45
 #: Segundos que se espera a que la persona termine de escribir antes de pasarle sus mensajes
 #: al asistente (se juntan en uno). Se cambia con este parámetro; 0 lo apaga.
 BURST_PARAM = "mirabilenet.n8n_agrupar_segundos"
@@ -121,7 +128,7 @@ class MirabilenetN8nEvent(models.Model):
                     "Agrupado con el mensaje %s.", payload.get("mensaje_id"))[:255]})
                 events -= texts - last
             ready |= events
-        if retry_at:
+        if retry_at and not self.env.context.get("mirabilenet_n8n_espera_en_linea"):
             self.env.ref("mirabilenet_whatsapp.cron_deliver_n8n_events").sudo()._trigger(
                 at=retry_at)
         return ready
@@ -135,8 +142,28 @@ class MirabilenetN8nEvent(models.Model):
                 and not payload.get("manejado_por_sistema") and not payload.get("comprobante"))
 
     @api.model
-    def _cron_deliver(self):
-        pending = self.sudo().search([("state", "=", "pendiente")], limit=200)
-        ready = pending._group_bursts()
-        ready._deliver()
-        return len(ready)
+    def _cron_deliver(self, esperar=False):
+        """Entrega los eventos listos. Con ``esperar`` (así la llama la tarea programada), si
+        quedan mensajes esperando los segundos de agrupación, la tarea se queda hasta que
+        vencen y los entrega en el acto, guardando entre vuelta y vuelta para ver los mensajes
+        que lleguen mientras tanto."""
+        model = self.with_context(mirabilenet_n8n_espera_en_linea=True) if esperar else self
+        limit = time.monotonic() + INLINE_WAIT_SECONDS
+        total = 0
+        while True:
+            pending = model.sudo().search([("state", "=", "pendiente")], limit=200)
+            ready = pending._group_bursts()
+            ready._deliver()
+            total += len(ready)
+            waiting = (pending - ready).filtered(lambda e: e.state == "pendiente")
+            if not esperar or not waiting or time.monotonic() >= limit:
+                break
+            if waiting.filtered("attempts"):
+                break  # reintentos de errores: siguen el ritmo normal de la tarea
+            self.env.cr.commit()
+            time.sleep(1)
+        if esperar and waiting:
+            # Lo que no alcanzó a vencer sale en la vuelta siguiente, como antes.
+            self.env.ref("mirabilenet_whatsapp.cron_deliver_n8n_events").sudo()._trigger(
+                at=fields.Datetime.add(fields.Datetime.now(), seconds=self._burst_seconds()))
+        return total

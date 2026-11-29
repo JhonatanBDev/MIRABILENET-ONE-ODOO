@@ -80,6 +80,11 @@ class MirabilenetCotMaterial(models.Model):
                              help="Se usa si no hay producto con stock: queda como alerta.")
     optional = fields.Boolean(string="Opcional",
                               help="Si no hay stock suficiente en la ciudad, se quita del kit.")
+    own_stock = fields.Boolean(
+        string="Stock propio de la regional",
+        help="Lo tenemos siempre en el almacén de cada regional (cable UTP, conectores, cable "
+             "canal, fuentes): no se compra a DigiCorp ni depende de su stock. El precio de "
+             "DigiCorp se usa como costo de referencia.")
 
     _code_uniq = models.Constraint("unique(code)", "Esa clave ya existe.")
 
@@ -93,6 +98,10 @@ class MirabilenetCotTariff(models.Model):
     name = fields.Char(string="Descripción", required=True)
     price = fields.Float(string="Precio (Bs)", required=True)
     unit = fields.Char(string="Unidad", default="u", required=True)
+    reviewed = fields.Boolean(
+        string="Precio revisado", default=False,
+        help="Mientras no esté revisado, una cotización que use esta tarifa no sale sola: la "
+             "revisa un asesor.")
 
     _code_uniq = models.Constraint("unique(code)", "Esa clave ya existe.")
 
@@ -129,6 +138,14 @@ class MirabilenetCotKit(models.Model):
     days = fields.Integer(string="Días de grabación", compute="_compute_summary")
     offer_bot = fields.Boolean(string="Ofrecer en el bot", default=True)
     active = fields.Boolean(default=True)
+    kind = fields.Selection([("camaras", "Cámaras"), ("productos", "Productos")],
+                            string="Tipo", compute="_compute_summary")
+    description = fields.Text(
+        string="Para qué sirve",
+        help="Lo que el bot le cuenta al cliente de este kit, en una o dos líneas.")
+    questions = fields.Text(
+        string="Qué preguntar antes de cotizar",
+        help="Preguntas que el bot hace, una por mensaje, hasta tener el requerimiento completo.")
 
     _code_uniq = models.Constraint("unique(code)", "Esa clave ya existe.")
 
@@ -136,6 +153,7 @@ class MirabilenetCotKit(models.Model):
     def _compute_summary(self):
         for kit in self:
             d = kit.definition or {}
+            kit.kind = "productos" if d.get("tipo") == "productos" else "camaras"
             kit.cameras = sum(int(c.get("cantidad") or 0) for c in d.get("camaras") or [])
             kit.technology = "Analógica" if d.get("tecnologia") == "analogica" else "IP"
             kit.range_ = "Económica" if d.get("gama") == "economica" else "Estándar"
@@ -145,6 +163,10 @@ class MirabilenetCotKit(models.Model):
     def _check_definition(self):
         for kit in self:
             d = kit.definition
+            if isinstance(d, dict) and d.get("tipo") == "productos":
+                if not d.get("items"):
+                    raise ValidationError(_("Un kit de productos necesita al menos un ítem."))
+                continue
             if not isinstance(d, dict) or not d.get("camaras"):
                 raise ValidationError(_("La definición del kit necesita al menos un grupo de "
                                         "cámaras."))
@@ -162,8 +184,9 @@ def config_from_env(env):
             m.exclude or None) if m.category else None
         materials[m.code] = precios.Material(
             m.name, precios.D(m.price_ref), buscar=buscar, sku=m.sku or None, unidad=m.unit,
-            unidad_compra=precios.D(m.purchase_unit or 1), opcional=m.optional)
-    tariffs = {t.code: precios.Tarifa(precios.D(t.price), t.unit, t.name)
+            unidad_compra=precios.D(m.purchase_unit or 1), opcional=m.optional,
+            propio=m.own_stock)
+    tariffs = {t.code: precios.Tarifa(precios.D(t.price), t.unit, t.name, t.reviewed)
                for t in env["mirabilenet.cot.tariff"].sudo().search([])}
     cities = env["mirabilenet.cot.city"].sudo().search([])
     base = cities.filtered("is_base")[:1] or cities[:1]

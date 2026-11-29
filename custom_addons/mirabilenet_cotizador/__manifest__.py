@@ -1,6 +1,6 @@
 {
     "name": "MIRABILENET: Cotizador de CCTV y redes",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.5.0",
     "summary": "Cotizaciones de CCTV y redes desde kits o texto libre, con el motor de precios del "
                "Cotizador DigiCorp",
     "description": "Motor del Cotizador DigiCorp (referencia/) en Odoo: catálogo del proveedor, "
@@ -16,6 +16,7 @@
         "data/mirabilenet_cotizador_base_data.xml",
         "data/mirabilenet_cotizador_data.xml",
         "data/mirabilenet_cot_markup_data.xml",
+        "data/mirabilenet_cot_kits_productos.xml",
         "views/mirabilenet_cotizador_views.xml",
         "report/mirabilenet_cot_report.xml",
         "views/mirabilenet_cotizador_menus.xml",

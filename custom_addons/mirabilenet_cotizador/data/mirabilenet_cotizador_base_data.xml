@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="product_category_digicorp" model="product.category">
+        <field name="name">DigiCorp</field>
+    </record>
+
     <record id="sequence_mirabilenet_cot_quote" model="ir.sequence">
         <field name="name">Cotizaciones del cotizador</field>
         <field name="code">mirabilenet.cot.quote</field>

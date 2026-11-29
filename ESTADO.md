@@ -7,12 +7,44 @@ Historial completo: `documentacion/historial_mirabilenet.md`.
 
 ## Para retomar (22/11/2026)
 
+- **VPS traído a esta PC (29/11/2026):** el VPS tenía trabajo más nuevo (27/11): módulo
+  `mirabilenet_bot_ventas` (anticipos, mensualidades, agenda, compra DigiCorp, foto del
+  equipo), conector DigiCorp del cotizador y simulador de WhatsApp. Se copiaron a
+  `custom_addons/`, más `deploy/` (compose para PostgreSQL 18+, respaldos con `--user 0`,
+  nginx) y `documentacion/n8n/dia_del_cambio/`. Respaldo previo de lo local en
+  `C:\ING.SISTEMAS\traslado_odoo\respaldo_antes_traer_vps_20261129`.
+  - **Base `mirabilenet`** en el PostgreSQL local (copia del VPS, 190 módulos) y su filestore;
+    los archivos bajados están en `C:\ING.SISTEMAS\traslado_odoo\vps_20261129`. **Copia
+    aislada:** tareas programadas apagadas (las que estaban activas, en la tabla
+    `z_cron_activos_en_vps`), SIAT en simulador (si se factura en PILOTO desde aquí se
+    gastan los números del VPS) y `web.base.url` = localhost. Las claves guardadas están
+    cifradas con la clave maestra del VPS: aquí no se descifran.
+  - **n8n:** los 12 flujos del VPS (nuevos: 21 Anticipo OCR, 22 Foto del equipo, «Eventos
+    entrantes») importados en el n8n de esta PC (`mirabilenet-one-n8n-1`, puerto 5679) con
+    las credenciales locales del mismo nombre; activos los mismos de antes más 21 y 22.
+    Falta crear la credencial «Login Mirabilenet» (no existe aquí). Copia de los flujos en
+    `documentacion/n8n/flujos/`; las credenciales cifradas del VPS, fuera del repositorio.
+  - **GitHub:** el repositorio `MIRABILENET-ONE-ODOO` es **público** y desde el 23/11 tenía
+    `documentacion/PROYECTO DE GRADO.txt` con contraseñas (root del VPS y otras). Se quitó
+    del repositorio y se excluyó (sigue en el historial). **El usuario debe ponerlo en
+    privado y cambiar esas contraseñas**; pidió no tocar el VPS.
 - **Autorización SIAT: pruebas del SIN en PILOTO (25-26/11/2026, VPS):** se corren en el VPS
   (`/opt/mirabilenet-odoo`, base `mirabilenet`) con `documentacion/herramientas/siat_pruebas/`
   (`etapas_1_a_3.py`, `etapas_facturas.py`, `cadena_paralela.sh`; avance en
   `siat_pruebas/pv0.log` y `pv1.log` del VPS). Caja 1 registrada ante el SIN (código 1).
-  Hechas: I (2/2), II (1.800, 0 fallos), III (200, 0 fallos). En curso, un proceso por punto
-  de venta: IV (125 por PV), VII (anular 125), XI (revertir 125), V/VI eventos 1-4. **El SIN
+  Hechas: I (2/2), II (1.800, 0 fallos), III (200, 0 fallos), VII y XI (125 por PV, 0
+  fallos), IV (PV 0: 135 válidas; PV 1: 124 de 125), VI eventos 1-3 del PV 1 (10 paquetes
+  de 500). **27/11:** los eventos rechazados con 981 «rango de fechas» se cerraban en el
+  mismo segundo en que se abrían; corregido en `mira_sale_siat` 19.0.1.0.2 (instalado en el
+  VPS, respaldo `respaldos/mirabilenet-antes-siat-1.0.2-20261127.dump`). El evento 77 (VI
+  evento 4, PV 1) quedó observado: el SIN cortó el paquete 1 a los 45 s pero lo recibió, y
+  el reenvío dio «CUF ya existe». Con `siat_pruebas/cadena_faltantes.sh` y
+  `reintento_ev4_pv1.sh` (27/11, 0 fallos) quedaron: **PV 0** 10 eventos hechos por tipo
+  1-4; **PV 1** 5 eventos por tipo 1-4 (V) más uno por tipo con 10 paquetes de 500
+  validados (VI); IV 135 y 134 facturas válidas. Un 991 «error en base de datos» del SIN
+  pasó al reintentar. **Falta:** revisar en el portal del SIN que las etapas IV-VII y XI
+  figuren vencidas; eventos 5-7 (CAFC de PILOTO, el usuario no lo consigue: pedirlo al
+  SIN); etapas V.3. **El SIN
   de pruebas tarda ~30 s por factura y ~35 s por paquete:** `mira_siat.read_timeout` = 120 en
   el VPS (antes 30). VI pide en el PV 1 paquetes de **exactamente 500 facturas** (10 por
   caso) y en el PV 0 menos de 500. **Pendiente:** eventos 5-7 (facturas manuales) necesitan

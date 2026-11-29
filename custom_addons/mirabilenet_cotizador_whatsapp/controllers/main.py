@@ -24,3 +24,7 @@ class MirabilenetCotN8nApi(MirabilenetN8nApiController):
     @_route(CONV + "/quotation", ["POST"])
     def conversation_quotation(self, pk, **_kw):
         return self._call("conversation_quotation", pk, body=True)
+
+    @_route(CONV + "/quotation-options", ["GET"])
+    def conversation_quotation_options(self, pk, **_kw):
+        return self._call("conversation_quotation_options", pk, query=True)

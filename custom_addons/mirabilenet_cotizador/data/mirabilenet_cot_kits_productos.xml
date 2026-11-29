@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kits de productos (no cámaras) y sus tarifas. Las tarifas nuevas quedan «sin revisar»: hasta
+     confirmarlas, la cotización que las usa espera a un asesor. -->
+<odoo noupdate="1">
+    <record id="tariff_instalacion_acceso" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_acceso</field>
+        <field name="name">Instalación de control de acceso por puerta (lector, chapa, botón, cableado)</field>
+        <field name="price">350</field>
+        <field name="unit">pta</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_cerradura" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_cerradura</field>
+        <field name="name">Instalación de cerradura eléctrica o electromagnética</field>
+        <field name="price">150</field>
+        <field name="unit">u</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_cerradura_smart" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_cerradura_smart</field>
+        <field name="name">Instalación de cerradura inteligente</field>
+        <field name="price">200</field>
+        <field name="unit">u</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_videoportero" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_videoportero</field>
+        <field name="name">Instalación de videoportero (frente de calle y monitor)</field>
+        <field name="price">300</field>
+        <field name="unit">glb</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_alarma" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_alarma</field>
+        <field name="name">Instalación y programación de central de alarma con app</field>
+        <field name="price">250</field>
+        <field name="unit">glb</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_sensor" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_sensor</field>
+        <field name="name">Instalación de sensor o contacto de alarma</field>
+        <field name="price">30</field>
+        <field name="unit">u</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_cerco_m" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_cerco_m</field>
+        <field name="name">Instalación de cerco eléctrico (postes, hilos, aisladores)</field>
+        <field name="price">18</field>
+        <field name="unit">m</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_config_electrificador" model="mirabilenet.cot.tariff">
+        <field name="code">config_electrificador</field>
+        <field name="name">Instalación y configuración del electrificador, sirena y batería</field>
+        <field name="price">200</field>
+        <field name="unit">glb</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_instalacion_motor" model="mirabilenet.cot.tariff">
+        <field name="code">instalacion_motor</field>
+        <field name="name">Instalación de motor de portón con cremallera y controles</field>
+        <field name="price">600</field>
+        <field name="unit">glb</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="tariff_config_wifi" model="mirabilenet.cot.tariff">
+        <field name="code">config_wifi</field>
+        <field name="name">Instalación y configuración de red WiFi mesh</field>
+        <field name="price">150</field>
+        <field name="unit">glb</field>
+        <field name="reviewed" eval="False"/>
+    </record>
+    <record id="material_fuente_acceso" model="mirabilenet.cot.material">
+        <field name="code">fuente_acceso</field>
+        <field name="name">Fuente de poder 12 VDC 5 A (chapas y control de acceso)</field>
+        <field name="category">FUENTES DE ALIMENTACION</field>
+        <field name="words">FUENTE DE PODER, 12VDC, 5A</field>
+        <field name="unit">u</field>
+        <field name="price_ref">70</field>
+        <field name="own_stock" eval="True"/>
+    </record>
+    <record id="kit_acceso_huella" model="mirabilenet.cot.kit">
+        <field name="code">acceso_huella</field>
+        <field name="name">Acceso con huella para puerta</field>
+        <field name="sequence">100</field>
+        <field name="description">Lector de huella, tarjeta y clave que abre una chapa electromagnética, con botón de salida y fuente. Ideal para oficinas, tiendas y puertas de vidrio o madera.</field>
+        <field name="questions">¿Cuántas puertas quieres controlar?
+¿De qué material es la puerta (vidrio/blindex, madera, metal) y abre hacia adentro o hacia afuera?
+¿Cuántas personas van a usarla más o menos?
+¿Quieres también abrir con tarjeta o clave, o solo huella?
+¿En qué ciudad y zona está?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'parametros': {'unidades': {'nombre': 'puertas', 'defecto': 1}}, 'items': [{'categorias': ['BIOMETRICOS'], 'rol': 'Lector de huella / tarjeta / clave', 'subcategorias': ['CONTROL DE ACCESO'], 'patron': 'HUELLA', 'excluir': 'ASISTENCIA|KIT INALAMBRICO|USB', 'cantidad': 1, 'marcas': ['DAHUA', 'ZKTECO']}, {'categorias': ['CERRADURAS'], 'rol': 'Chapa electromagnética', 'subcategorias': ['CERRADURAS ELECTROMAGNETICAS'], 'patron': '^CERRADURA', 'excluir': 'BRACKET', 'cantidad': 1}, {'categorias': ['CERRADURAS'], 'rol': 'Soporte (bracket) para la chapa', 'subcategorias': ['ACCESORIOS CERRADURAS ELECTROMAGNETICAS', 'CERRADURAS ELECTROMAGNETICAS'], 'patron': '^BRACKET Z', 'cantidad': 1, 'opcional': True, 'gama': 'economica'}, {'categorias': ['ACCESORIOS CONTROL DE ACCESO'], 'rol': 'Botón de salida', 'subcategorias': ['BOTONES DE SALIDA'], 'patron': 'BOT[OÓ]N', 'excluir': 'CAJA', 'cantidad': 1, 'gama': 'economica'}], 'materiales': {'por_unidad': {'fuente_acceso': 1, 'cable_utp': 15, 'canaleta': 10, 'conector_rj45': 2}}, 'mano_obra': {'instalacion_acceso': 'por_unidad'}}"/>
+    </record>
+    <record id="kit_acceso_tarjeta" model="mirabilenet.cot.kit">
+        <field name="code">acceso_tarjeta</field>
+        <field name="name">Acceso con tarjeta o clave para puerta (económico)</field>
+        <field name="sequence">110</field>
+        <field name="description">Teclado con tarjeta de proximidad y clave que abre una chapa electromagnética, con botón de salida. La opción más económica para controlar una puerta.</field>
+        <field name="questions">¿Cuántas puertas?
+¿De qué material es la puerta (vidrio/blindex, madera, metal)?
+¿Cuántas personas la usan?
+¿En qué ciudad y zona está?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'parametros': {'unidades': {'nombre': 'puertas', 'defecto': 1}}, 'items': [{'categorias': ['BIOMETRICOS'], 'rol': 'Lector de tarjeta y clave', 'subcategorias': ['CONTROL DE ACCESO'], 'patron': 'RFID|TARJETA|CONTRASE', 'excluir': 'HUELLA|ASISTENCIA|FUENTE|KIT', 'cantidad': 1, 'gama': 'economica'}, {'categorias': ['CERRADURAS'], 'rol': 'Chapa electromagnética', 'subcategorias': ['CERRADURAS ELECTROMAGNETICAS'], 'patron': '^CERRADURA', 'excluir': 'BRACKET', 'cantidad': 1}, {'categorias': ['ACCESORIOS CONTROL DE ACCESO'], 'rol': 'Botón de salida', 'subcategorias': ['BOTONES DE SALIDA'], 'patron': 'BOT[OÓ]N', 'excluir': 'CAJA', 'cantidad': 1, 'gama': 'economica'}], 'materiales': {'por_unidad': {'fuente_acceso': 1, 'cable_utp': 15, 'canaleta': 10, 'conector_rj45': 2}}, 'mano_obra': {'instalacion_acceso': 'por_unidad'}}"/>
+    </record>
+    <record id="kit_chapa_electromagnetica" model="mirabilenet.cot.kit">
+        <field name="code">chapa_electromagnetica</field>
+        <field name="name">Chapa electromagnética con botón de salida</field>
+        <field name="sequence">120</field>
+        <field name="description">Chapa electromagnética que mantiene la puerta cerrada y se abre con un botón (o desde el control de acceso o videoportero que ya tenga).</field>
+        <field name="questions">¿Cuántas puertas?
+¿Material de la puerta (vidrio/blindex, madera, metal)?
+¿Ya tiene un lector o videoportero, o solo quiere abrir con un botón?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'parametros': {'unidades': {'nombre': 'puertas', 'defecto': 1}}, 'items': [{'categorias': ['CERRADURAS'], 'rol': 'Chapa electromagnética', 'subcategorias': ['CERRADURAS ELECTROMAGNETICAS'], 'patron': '^CERRADURA', 'excluir': 'BRACKET', 'cantidad': 1}, {'categorias': ['CERRADURAS'], 'rol': 'Soporte (bracket) para la chapa', 'subcategorias': ['ACCESORIOS CERRADURAS ELECTROMAGNETICAS', 'CERRADURAS ELECTROMAGNETICAS'], 'patron': '^BRACKET Z', 'cantidad': 1, 'opcional': True, 'gama': 'economica'}, {'categorias': ['ACCESORIOS CONTROL DE ACCESO'], 'rol': 'Botón de salida', 'subcategorias': ['BOTONES DE SALIDA'], 'patron': 'BOT[OÓ]N', 'excluir': 'CAJA', 'cantidad': 1, 'gama': 'economica'}], 'materiales': {'por_unidad': {'fuente_acceso': 1, 'cable_utp': 10, 'canaleta': 6}}, 'mano_obra': {'instalacion_cerradura': 'por_unidad'}}"/>
+    </record>
+    <record id="kit_cerradura_inteligente" model="mirabilenet.cot.kit">
+        <field name="code">cerradura_inteligente</field>
+        <field name="name">Cerradura inteligente con huella</field>
+        <field name="sequence">130</field>
+        <field name="description">Cerradura para puerta de casa que abre con huella, clave, tarjeta o llave, sin cables (a pilas).</field>
+        <field name="questions">¿Cuántas puertas?
+¿Es puerta de madera o metal, y de qué grosor más o menos?
+¿Quieres abrirla también desde el celular (WiFi)?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'parametros': {'unidades': {'nombre': 'puertas', 'defecto': 1}}, 'items': [{'categorias': ['CERRADURAS'], 'rol': 'Cerradura inteligente con huella', 'subcategorias': ['CERRADURAS SMART'], 'patron': 'HUELLA', 'excluir': 'VIDEO', 'cantidad': 1}], 'mano_obra': {'instalacion_cerradura_smart': 'por_unidad'}}"/>
+    </record>
+    <record id="kit_videoportero" model="mirabilenet.cot.kit">
+        <field name="code">videoportero</field>
+        <field name="name">Videoportero con monitor</field>
+        <field name="sequence">140</field>
+        <field name="description">Frente de calle con cámara y un monitor adentro para ver y hablar con quien toca el timbre.</field>
+        <field name="questions">¿Casa o edificio (cuántos departamentos)?
+¿Cuántos monitores quieres adentro?
+¿Quieres abrir la puerta desde el monitor (le sumamos una cerradura eléctrica)?
+¿Más o menos cuántos metros hay entre la puerta de calle y donde va el monitor?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'items': [{'categorias': ['VIDEO PORTEROS'], 'rol': 'Kit de videoportero', 'patron': '^KIT DE VIDEO PORTERO', 'cantidad': 1, 'gama': 'economica'}], 'materiales': {'fijos': {'cable_utp': 25, 'canaleta': 10}}, 'mano_obra': {'instalacion_videoportero': 1}}"/>
+    </record>
+    <record id="kit_videoportero_chapa" model="mirabilenet.cot.kit">
+        <field name="code">videoportero_chapa</field>
+        <field name="name">Videoportero con apertura de puerta</field>
+        <field name="sequence">150</field>
+        <field name="description">Videoportero con monitor y cerradura eléctrica: ve quién llama y abre la puerta desde adentro.</field>
+        <field name="questions">¿Casa o edificio?
+¿Cuántos monitores?
+¿La puerta de calle es reja/metal o madera?
+¿Cuántos metros hay entre la puerta y el monitor?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'items': [{'categorias': ['VIDEO PORTEROS'], 'rol': 'Kit de videoportero', 'patron': '^KIT DE VIDEO PORTERO', 'cantidad': 1, 'gama': 'economica'}, {'categorias': ['CERRADURAS'], 'rol': 'Cerradura eléctrica', 'subcategorias': ['CERRADURAS ELECTRICAS'], 'patron': '^CERRADURA EL[EÉ]CTRICA', 'excluir': 'BOTON', 'cantidad': 1}], 'materiales': {'fijos': {'cable_utp': 25, 'canaleta': 10, 'fuente_acceso': 1}}, 'mano_obra': {'instalacion_videoportero': 1, 'instalacion_cerradura': 1}}"/>
+    </record>
+    <record id="kit_alarma_wifi" model="mirabilenet.cot.kit">
+        <field name="code">alarma_wifi</field>
+        <field name="name">Alarma WiFi para casa o negocio</field>
+        <field name="sequence">160</field>
+        <field name="description">Central de alarma WiFi con sirena, sensores de movimiento y de apertura; avisa al celular cuando alguien entra.</field>
+        <field name="questions">¿Casa o negocio?
+¿Cuántas puertas y ventanas que den a la calle o al patio quieres proteger?
+¿Cuántos ambientes quieres cubrir con sensor de movimiento?
+¿Tienes WiFi en el lugar?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'items': [{'categorias': ['ACCESORIOS ALARMAS'], 'rol': 'Kit de alarma WiFi', 'subcategorias': ['SENSORES ESPECIALES'], 'patron': '^KIT DE ALARMA (WIFI|CUBO)', 'cantidad': 1}, {'categorias': ['ACCESORIOS ALARMAS'], 'rol': 'Sensor de movimiento adicional', 'subcategorias': ['SENSORES ESPECIALES'], 'patron': '^DETECTOR INFRARROJO INALAMBRICO', 'cantidad': 2, 'gama': 'economica'}, {'categorias': ['ACCESORIOS ALARMAS'], 'rol': 'Contacto de puerta/ventana adicional', 'subcategorias': ['SENSORES ESPECIALES'], 'patron': '^CONTACTO MAGNETICO INALAMBRICO', 'cantidad': 2, 'gama': 'economica'}], 'mano_obra': {'instalacion_alarma': 1, 'instalacion_sensor': 4}}"/>
+    </record>
+    <record id="kit_cerco_electrico" model="mirabilenet.cot.kit">
+        <field name="code">cerco_electrico</field>
+        <field name="name">Cerco eléctrico</field>
+        <field name="sequence">170</field>
+        <field name="description">Cerco eléctrico de 4 hilos sobre el muro con electrificador, batería de respaldo, sirena y carteles de advertencia.</field>
+        <field name="questions">¿Cuántos metros de muro hay que cubrir (el perímetro)?
+¿El muro ya tiene algo encima (alambre, vidrio) o está libre?
+¿Quieres controlarlo desde el celular?
+¿Hay corriente cerca para el electrificador?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'parametros': {'metros': {'nombre': 'metros de muro', 'defecto': 40}}, 'items': [{'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Electrificador', 'subcategorias': ['ELECTRIFICADORES'], 'patron': '^CERCA EL[EÉ]CTRICA', 'excluir': 'GANADO|INDUSTRIAL', 'cantidad': 1, 'marcas': ['JFL', 'INTELBRAS']}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Hilo de acero (rollo de 500 m)', 'patron': 'CUERDA ELECTROPLASTICA', 'por_metro': 0.008, 'minimo': 1, 'gama': 'economica'}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Postes de 5 orificios (set de 5)', 'patron': 'POSTES DE ACERO', 'por_metro': 0.08, 'minimo': 1, 'gama': 'economica'}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Aisladores (paquete de 50)', 'patron': '^AISLADOR PARA CERCAS', 'por_metro': 0.0167, 'minimo': 1, 'gama': 'economica'}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Resortes (bolsa de 25)', 'patron': '^RESORTE', 'cantidad': 1, 'gama': 'economica'}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Tesadores', 'patron': '^TESADOR', 'cantidad': 4, 'gama': 'economica'}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Carteles de advertencia', 'patron': '^CARTEL', 'por_metro': 0.1, 'minimo': 2, 'gama': 'economica'}, {'categorias': ['CERCOS ELECTRICOS'], 'rol': 'Cable aislado de bajada', 'patron': '^CABLE AISLADO', 'cantidad': 1, 'opcional': True, 'gama': 'economica'}, {'categorias': ['ACCESORIOS ALARMAS'], 'rol': 'Batería 12 V 7 Ah', 'patron': '^BATERIA SECA RECARGABLE 12V-7A', 'cantidad': 1, 'gama': 'economica'}, {'categorias': ['ACCESORIOS ALARMAS'], 'rol': 'Sirena exterior 12 V', 'patron': '^SIRENA PARA EXTERIOR', 'cantidad': 1, 'gama': 'economica'}], 'mano_obra': {'instalacion_cerco_m': 'por_metro', 'config_electrificador': 1}, 'notas': ['Cantidades de postes y aisladores estimadas a 2,5 m entre postes: el técnico las confirma en la visita.']}"/>
+    </record>
+    <record id="kit_motor_porton" model="mirabilenet.cot.kit">
+        <field name="code">motor_porton</field>
+        <field name="name">Motor para portón corredizo</field>
+        <field name="sequence">180</field>
+        <field name="description">Motor para portón corredizo (hasta 300 kg) con cremallera y 2 controles remotos; algunos modelos se manejan desde el celular.</field>
+        <field name="questions">¿El portón es corredizo, batiente (de dos hojas) o levadizo?
+¿Cuánto mide de ancho (metros)?
+¿Más o menos cuánto pesa o de qué material es (fierro, aluminio, madera)?
+¿Hay corriente cerca del portón?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'parametros': {'metros': {'nombre': 'ancho del portón en metros', 'defecto': 4}}, 'items': [{'categorias': ['AUTOMATIZADORES'], 'rol': 'Motor deslizante', 'subcategorias': ['MOTORES DESLIZANTES GAREN'], 'patron': '^MOTOR DESLIZANTE', 'excluir': 'INDUSTRIAL|500 KGS|SPEED', 'cantidad': 1, 'gama': 'economica'}, {'categorias': ['AUTOMATIZADORES'], 'rol': 'Cremallera de 1 m', 'patron': '^CREMALLERA RESIDENCIAL MAX 1M', 'por_metro': 1, 'minimo': 3, 'gama': 'economica'}], 'mano_obra': {'instalacion_motor': 1}, 'notas': ['Kit para portón corredizo de hasta 300 kg; batiente, levadizo o más pesado lo cotiza un asesor.']}"/>
+    </record>
+    <record id="kit_wifi_mesh" model="mirabilenet.cot.kit">
+        <field name="code">wifi_mesh</field>
+        <field name="name">WiFi en toda la casa (mesh)</field>
+        <field name="sequence">190</field>
+        <field name="description">Sistema WiFi mesh de 2 equipos para que la señal llegue a toda la casa, sin cortes al moverse.</field>
+        <field name="questions">¿De cuántos pisos o ambientes es la casa?
+¿Dónde está hoy el router y dónde no llega la señal?
+¿Cuántos equipos se conectan más o menos?
+¿Ciudad y zona?</field>
+        <field name="definition" eval="{'tipo': 'productos', 'items': [{'categorias': ['TPLINK', 'MERCUSYS'], 'rol': 'Sistema WiFi mesh', 'patron': 'MESH', 'excluir': 'POE|3-PACK', 'cantidad': 1}], 'materiales': {'fijos': {'patch_cord': 1}}, 'mano_obra': {'config_wifi': 1}}"/>
+    </record>
+</odoo>

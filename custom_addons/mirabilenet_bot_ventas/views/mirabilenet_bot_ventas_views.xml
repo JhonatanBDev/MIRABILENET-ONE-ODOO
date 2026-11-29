@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mirabilenet_service_form_bot" model="ir.ui.view">
+        <field name="name">mirabilenet.service.form.bot</field>
+        <field name="model">mirabilenet.service</field>
+        <field name="inherit_id" ref="mirabilenet_isp.view_mirabilenet_service_form"/>
+        <field name="arch" type="xml">
+            <field name="install_address" position="after">
+                <field name="mirabilenet_install_date"/>
+                <field name="mirabilenet_install_slot"/>
+                <field name="mirabilenet_install_reference"/>
+                <field name="mirabilenet_install_map" widget="url"/>
+                <field name="mirabilenet_bot_signup" invisible="not mirabilenet_bot_signup"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_order_form_bot_ventas" model="ir.ui.view">
+        <field name="name">sale.order.form.bot.ventas</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Cierre por el bot" name="mirabilenet_bot"
+                      invisible="not mirabilenet_bot_conversation_id">
+                    <group>
+                        <group string="Anticipo">
+                            <field name="mirabilenet_bot_advance"/>
+                            <field name="mirabilenet_bot_advance_state"/>
+                        </group>
+                        <group string="Técnico">
+                            <field name="mirabilenet_install_user_id"/>
+                            <field name="mirabilenet_install_tentative"/>
+                            <field name="mirabilenet_install_task_id"/>
+                            <field name="mirabilenet_install_done"/>
+                            <field name="mirabilenet_install2_date"/>
+                            <field name="mirabilenet_install2_slot"/>
+                            <field name="mirabilenet_install2_task_id"/>
+                        </group>
+                        <group string="Instalación o entrega">
+                            <field name="mirabilenet_install_address"/>
+                            <field name="mirabilenet_install_date"/>
+                            <field name="mirabilenet_install_slot"/>
+                            <field name="mirabilenet_install_reference"/>
+                            <field name="mirabilenet_install_map" widget="url"/>
+                            <field name="mirabilenet_bot_region_id"/>
+                            <field name="mirabilenet_bot_conversation_id"/>
+                        </group>
+                    </group>
+                    <group string="Compra en DigiCorp" invisible="not mirabilenet_purchase_ids">
+                        <field name="mirabilenet_purchase_ids" nolabel="1" colspan="2" readonly="1">
+                            <list>
+                                <field name="create_date" string="Pedida"/>
+                                <field name="state" widget="badge"/>
+                                <field name="branch"/>
+                                <field name="cart_total"/>
+                                <field name="paid_by"/>
+                                <field name="paid_at"/>
+                                <field name="error"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mirabilenet_proof_form_bot" model="ir.ui.view">
+        <field name="name">mirabilenet.whatsapp.proof.form.bot</field>
+        <field name="model">mirabilenet.whatsapp.proof</field>
+        <field name="inherit_id" ref="mirabilenet_whatsapp.view_mirabilenet_proof_form"/>
+        <field name="arch" type="xml">
+            <field name="charge_id" position="after">
+                <field name="sale_order_id" invisible="not sale_order_id"/>
+            </field>
+            <xpath expr="//sheet" position="inside">
+                <group string="Lectura automática del comprobante" invisible="not ocr_state">
+                    <group>
+                        <field name="precheck"/>
+                        <field name="precheck_note"/>
+                        <field name="ocr_state"/>
+                        <field name="manager_notified"/>
+                    </group>
+                    <group>
+                        <field name="ocr_amount"/>
+                        <field name="ocr_currency"/>
+                        <field name="ocr_date"/>
+                        <field name="ocr_reference"/>
+                        <field name="ocr_bank"/>
+                        <field name="ocr_payee"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_form_bot_ci" model="ir.ui.view">
+        <field name="name">res.partner.form.bot.ci</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="vat" position="after">
+                <field name="mirabilenet_ci"/>
+            </field>
+        </field>
+    </record>
+</odoo>

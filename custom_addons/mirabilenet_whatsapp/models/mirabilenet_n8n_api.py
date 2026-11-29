@@ -348,10 +348,27 @@ class MirabilenetN8nApi(models.AbstractModel):
                 "plan": s.plan_id.name, "bajada_mbps": s.plan_id.mirabilenet_down_mbps,
                 "subida_mbps": s.plan_id.mirabilenet_up_mbps,
                 "precio_mensual": money(s.monthly_price), "moneda": s.currency_id.name,
-                "estado": SERVICE_STATE_LABELS[s.state]} for s in services],
+                "estado": SERVICE_STATE_LABELS[s.state],
+                "conexion": self._service_connection(s)} for s in services],
             "contratos": [{"numero": c.code or c.name, "estado": CONTRACT_STATE_LABELS["vigente"],
                            "desde": c.date_start.strftime("%d/%m/%Y")}
                           for c in contracts if c.date_start],
+        }
+
+    @api.model
+    def _service_connection(self, service):
+        """Lo que el router informó de la conexión del cliente, para el soporte técnico.
+        None si todavía no hay datos (router sin vincular o sin sincronizar)."""
+        accounts = service.pppoe_ids
+        if not accounts or not any(a.last_seen or a.session_active for a in accounts):
+            return None
+        account = accounts.sorted(lambda a: a.last_seen or fields.Datetime.from_string(
+            "2000-01-01 00:00:00"), reverse=True)[0]
+        return {
+            "conectado_ahora": bool(account.session_active),
+            "habilitado_en_router": bool(account.enabled),
+            "ultima_conexion": fields.Datetime.context_timestamp(
+                self, account.last_seen).strftime("%d/%m/%Y %H:%M") if account.last_seen else None,
         }
 
     @api.model

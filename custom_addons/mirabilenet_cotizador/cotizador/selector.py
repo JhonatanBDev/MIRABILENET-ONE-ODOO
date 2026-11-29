@@ -293,16 +293,17 @@ def elegir_discos(cat, cfg, tb: float, bahias: int, max_tb_bahia: float,
         c.motivo = (f"{n} × {cap:g} TB = {n * cap:g} TB (≥ {tb:.2f}){' videovigilancia' if DISCO_VIGILANCIA.search(c.p.nombre) else ''}"
                     f"{' re-empaquetado' if es_pull(c) else ''}"
                     f" | stock {c.stock}")
-        key = (costo, n, c)
+        # Con reacondicionados permitidos, la empresa los prefiere (más baratos, con garantía).
+        key = ((not es_pull(c)) if permitir_pull else False, costo, n, c)
         if _st(c) >= n:
-            if mejor is None or key[:2] < mejor[:2]:
+            if mejor is None or key[:3] < mejor[:3]:
                 mejor = key
         else:                    # sin stock en la ciudad: primero los que hay en otras ciudades
             k2 = (c.p.stock_total < n, costo, n, c)
             if sin_stock is None or k2[:3] < sin_stock[:3]:
                 sin_stock = k2
     if mejor:
-        return Eleccion(mejor[2], mejor[1], [AVISO_PULL] if es_pull(mejor[2]) else [])
+        return Eleccion(mejor[3], mejor[2], [AVISO_PULL] if es_pull(mejor[3]) else [])
     if sin_stock:
         c, n = sin_stock[3], sin_stock[2]
         if c.stock is None:
@@ -329,6 +330,8 @@ class Material:
     stock: int
     alertas: list = field(default_factory=list)
     precio_item: Decimal = None      # precio DigiCorp del ítem completo (escalón de recargo)
+    propio: bool = False             # sale del almacén de la regional, no se compra
+    por_item: Decimal = Decimal(1)   # unidades o metros que trae un ítem de DigiCorp
 
 
 def unidades_por_item(nombre: str, unidad: str, defecto: Decimal):
@@ -362,6 +365,15 @@ def elegir_material(cat, cfg, clave: str, ciudad: str,
         cands = []
     def costo_u(c: Candidato):
         return c.costo / unidades_por_item(c.p.nombre, m.unidad, m.unidad_compra)
+    if getattr(m, "propio", False):
+        # Material que la regional tiene siempre (UTP, conectores, canal, fuentes): no depende
+        # del stock de DigiCorp; su precio de DigiCorp solo sirve de costo de referencia.
+        if cands:
+            c = min(cands, key=costo_u)
+            return Material(clave, m.descripcion, m.unidad, costo_u(c), c.p.sku, c.p.categoria,
+                            None, precio_item=c.costo, propio=True)
+        return Material(clave, m.descripcion, m.unidad, m.precio_ref, None, None, None,
+                        propio=True)
     if m.opcional:
         def alcanza(c: Candidato) -> bool:     # unidades disponibles (ítems × unidades por ítem) >= lo pedido
             disp = c.p.stock_total if c.stock is None else c.stock
@@ -373,11 +385,13 @@ def elegir_material(cat, cfg, clave: str, ciudad: str,
     if con_stock:
         c = min(con_stock, key=costo_u)
         return Material(clave, m.descripcion, m.unidad, costo_u(c), c.p.sku, c.p.categoria, c.stock,
-                        precio_item=c.costo)
+                        precio_item=c.costo,
+                        por_item=unidades_por_item(c.p.nombre, m.unidad, m.unidad_compra))
     sin_verificar = [c for c in cands if c.stock is None]
     if sin_verificar:
         c = min(sin_verificar, key=costo_u)
         return Material(clave, m.descripcion, m.unidad, costo_u(c), c.p.sku, c.p.categoria, None,
-                        [alerta_no_verificado(c, ciudad)], precio_item=c.costo)
+                        [alerta_no_verificado(c, ciudad)], precio_item=c.costo,
+                        por_item=unidades_por_item(c.p.nombre, m.unidad, m.unidad_compra))
     return Material(clave, m.descripcion, m.unidad, m.precio_ref, None, None, None,
                     [f"Material '{clave}' sin SKU con stock en {ciudad}: se usa precio de referencia"])

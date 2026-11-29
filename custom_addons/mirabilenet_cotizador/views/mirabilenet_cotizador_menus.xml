@@ -13,6 +13,9 @@
               sequence="90" groups="group_mirabilenet_cot_manager"/>
     <menuitem id="menu_mirabilenet_cot_settings" name="Ajustes (impuestos y DigiCorp)"
               parent="menu_mirabilenet_cot_config" action="action_mirabilenet_cot_settings" sequence="5"/>
+    <menuitem id="menu_mirabilenet_cot_digicorp_sync" name="Sincronizaciones con DigiCorp"
+              parent="menu_mirabilenet_cot_config" action="action_mirabilenet_cot_digicorp_sync"
+              sequence="7"/>
     <menuitem id="menu_mirabilenet_cot_markup" name="Recargos (márgenes)"
               parent="menu_mirabilenet_cot_config" action="action_mirabilenet_cot_markup" sequence="10"/>
     <menuitem id="menu_mirabilenet_cot_kit" name="Kits" parent="menu_mirabilenet_cot_config"

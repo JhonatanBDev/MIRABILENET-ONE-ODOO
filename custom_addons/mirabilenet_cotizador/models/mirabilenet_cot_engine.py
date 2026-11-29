@@ -1,5 +1,6 @@
 """Puente entre Odoo y el motor puro del cotizador (cotizador/): le da el catálogo y la
 configuración, y convierte su resultado en una cotización (sale.order)."""
+import re
 from datetime import datetime, timedelta
 
 from odoo import _, api, fields, models
@@ -23,8 +24,9 @@ ORIGINS = [("oficina", "Oficina"), ("trabajador", "Trabajador por WhatsApp"),
 class _Producto:
     """Un producto del catálogo, como lo espera el motor."""
 
-    def __init__(self, record):
+    def __init__(self, record, branch=None):
         self.record = record
+        self.branch = branch
         self.sku = record.mirabilenet_cot_sku or record.default_code or str(record.id)
         self.nombre = record.name or ""
         self.marca = record.mirabilenet_cot_brand or ""
@@ -36,12 +38,16 @@ class _Producto:
         self.stock_total = record.mirabilenet_cot_stock_total or 0
 
     def stock_en(self, ciudad):
+        if self.branch:
+            # Armando con una sola sucursal: solo cuenta lo que hay en ese almacén.
+            return self.record._mirabilenet_cot_stock_at_branch(self.branch)
         return self.record._mirabilenet_cot_stock_in(ciudad)
 
 
 class _Catalogo:
-    def __init__(self, env):
+    def __init__(self, env, branch=None):
         self.env = env
+        self.branch = branch
         self._cache = {}
 
     def productos(self, categorias):
@@ -50,14 +56,14 @@ class _Catalogo:
             Product = self.env["product.template"].sudo()
             domain = ["|"] * (len(key) - 1) + [("mirabilenet_cot_category", "=ilike", c)
                                                for c in key]
-            self._cache[key] = [_Producto(p) for p in Product.search(
+            self._cache[key] = [_Producto(p, self.branch) for p in Product.search(
                 domain + [("sale_ok", "=", True)])]
         return self._cache[key]
 
     def por_sku(self, sku):
         record = self.env["product.template"].sudo().search(
             [("mirabilenet_cot_sku", "=", sku)], limit=1)
-        return _Producto(record) if record else None
+        return _Producto(record, self.branch) if record else None
 
     def tipo_cambio(self):
         Engine = self.env["mirabilenet.cot.engine"]
@@ -100,22 +106,49 @@ class MirabilenetCotEngine(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def create_from_kit(self, kit, city, partner, invoice=None, meters=None, km=0, title=None,
-                        origin="oficina", notes=None, requester=None):
+                        origin="oficina", notes=None, requester=None, units=None):
         """kit: un mirabilenet.cot.kit o la definición (dict) de uno."""
         definition = kit.definition if isinstance(kit, models.BaseModel) else kit
         definition = dict(definition, nombre=definition.get("nombre") or (
             kit.name if isinstance(kit, models.BaseModel) else ""))
+        if "disco_pull" not in definition and self._prefer_refurbished_disks():
+            definition["disco_pull"] = True
+        definition = self._with_default_disk(definition)
         cfg = self._config()
+
+        def build(branch=None):
+            if definition.get("tipo") == "productos":
+                return kits_motor.armar_kit_productos(
+                    _Catalogo(self.env, branch), cfg, definition, city, facturar=invoice,
+                    metros=meters, unidades=units, km=km or 0, titulo=title)
+            return kits_motor.armar_kit(_Catalogo(self.env, branch), cfg, definition, city,
+                                        facturar=invoice, metros=meters, km=km or 0,
+                                        titulo=title)
         try:
-            quote = kits_motor.armar_kit(_Catalogo(self.env), cfg, definition, city,
-                                         facturar=invoice, metros=meters, km=km or 0,
-                                         titulo=title)
+            quote = self._best_branch_quote(build, city)
         except ValueError as exc:
             raise UserError(str(exc)) from exc
         if notes:
             quote.notas.insert(0, notes)
         return self._save(quote, cfg, partner, origin,
                           kit if isinstance(kit, models.BaseModel) else None, requester)
+
+    @api.model
+    def preview_kit(self, definition, city, invoice=None, meters=None, units=None):
+        """La cotización armada (sin guardarla), para mostrar opciones con su precio real."""
+        cfg = self._config()
+
+        def build(branch=None):
+            if definition.get("tipo") == "productos":
+                return kits_motor.armar_kit_productos(
+                    _Catalogo(self.env, branch), cfg, definition, city, facturar=invoice,
+                    metros=meters, unidades=units)
+            return kits_motor.armar_kit(_Catalogo(self.env, branch), cfg, definition, city,
+                                        facturar=invoice, metros=meters)
+        if "disco_pull" not in definition and self._prefer_refurbished_disks():
+            definition = dict(definition, disco_pull=True)
+        definition = self._with_default_disk(definition)
+        return self._best_branch_quote(build, city)
 
     @api.model
     def create_from_text(self, text, city, partner, invoice=None, origin="oficina",
@@ -157,7 +190,88 @@ class MirabilenetCotEngine(models.AbstractModel):
                 line.alertas.append(_("Sin stock suficiente en %(c)s (%(s)s de %(q)s)",
                                       c=city, s=stock, q=qty))
             quote.lineas.append(line)
+        branch = self._branch_with_all(city, [(p, q) for p, q in items])
+        if branch:
+            quote.notas.append(_("Todo se retira de una sola sucursal de DigiCorp: %s.", branch))
+        elif len(items) > 1:
+            quote.notas.append(_("Ninguna sucursal de DigiCorp en %s tiene todo: los equipos "
+                                 "salen de más de una.", city))
         return self._save(quote, cfg, partner, origin, None, requester)
+
+    # ------------------------------------------------------------------
+    # Sucursales de DigiCorp y discos
+    # ------------------------------------------------------------------
+    @api.model
+    def _with_default_disk(self, definition):
+        """Cámaras sin disco elegido: el de la capacidad por defecto (500 GB, lo que más se
+        vende); el cliente puede pedir uno mayor después."""
+        if definition.get("tipo") == "productos" or not definition.get("camaras") or \
+                definition.get("disco_gb") or definition.get("disco_sku"):
+            return definition
+        try:
+            gb = float(self.env["ir.config_parameter"].sudo().get_param(
+                PARAM + "disco_defecto_gb", "500") or 0)
+        except ValueError:
+            gb = 500
+        return dict(definition, disco_gb=gb) if gb > 0 else definition
+
+    @api.model
+    def _prefer_refurbished_disks(self):
+        """Política de la empresa: en los discos, primero los reacondicionados (PULL)."""
+        return self.env["ir.config_parameter"].sudo().get_param(
+            PARAM + "disco_preferir_reacondicionado", "1") in ("1", "True", "true")
+
+    @api.model
+    def _branches(self, city):
+        """Sucursales de venta de DigiCorp (almacenes «AV-») que abastecen a la ciudad, de la
+        que tiene más productos con stock a la que tiene menos."""
+        from .mirabilenet_cot_digicorp import PREFIJO_CIUDADES
+        prefixes = [k for k, cities in PREFIJO_CIUDADES.items() if city in cities]
+        if not prefixes:
+            return []
+        self.env.cr.execute("""
+            SELECT b.key, count(*) FROM product_template t,
+                   jsonb_each_text(t.mirabilenet_cot_stock_branch) b
+             WHERE t.mirabilenet_cot_stock_branch IS NOT NULL
+               AND jsonb_typeof(t.mirabilenet_cot_stock_branch) = 'object'
+               AND b.value::int > 0 AND b.key LIKE 'AV-%%'
+             GROUP BY b.key ORDER BY count(*) DESC""")
+        rx = re.compile(r"\b(%s)\b" % "|".join(prefixes))
+        return [name for name, _count in self.env.cr.fetchall() if rx.search(name.upper())]
+
+    @api.model
+    def _stock_trouble(self, quote):
+        """Cuántos problemas de stock tiene la cotización (alertas o equipos omitidos)."""
+        rx = re.compile(r"stock|Se omiti|No hay ", re.I)
+        return (sum(1 for a in quote.todas_alertas() if rx.search(a))
+                + sum(1 for n in quote.notas if rx.search(n)))
+
+    @api.model
+    def _best_branch_quote(self, build, city, tries=3, tolerance=0.08):
+        """Arma la cotización con lo que hay en una sola sucursal, si se puede sin perder nada:
+        mismos equipos cubiertos y como mucho un 8 % más cara. Si no, con toda la ciudad."""
+        whole = build()
+        trouble = self._stock_trouble(whole)
+        for branch in self._branches(city)[:tries]:
+            try:
+                candidate = build(branch)
+            except ValueError:
+                continue
+            if (candidate.lineas and self._stock_trouble(candidate) <= trouble
+                    and candidate.subtotal <= whole.subtotal * precios.D(1 + tolerance)):
+                candidate.notas.append(_("Todo se retira de una sola sucursal de DigiCorp: %s.",
+                                         branch))
+                return candidate
+        whole.notas.append(_("Ninguna sucursal de DigiCorp en %s tiene todo: los equipos salen "
+                             "de más de una (stock de toda la ciudad).", city))
+        return whole
+
+    @api.model
+    def _branch_with_all(self, city, items):
+        for branch in self._branches(city):
+            if all((p._mirabilenet_cot_stock_at_branch(branch) or 0) >= q for p, q in items):
+                return branch
+        return None
 
     # ------------------------------------------------------------------
     @api.model
@@ -193,6 +307,9 @@ class MirabilenetCotEngine(models.AbstractModel):
                     "mirabilenet_cot_stock": l.stock_ciudad if l.stock_ciudad is not None else -1,
                     "mirabilenet_cot_reason": l.motivo or False,
                     "mirabilenet_cot_alerts": "\n".join(l.alertas) or False,
+                    "mirabilenet_cot_supply": l.origen or False,
+                    "mirabilenet_cot_purchase_qty": float(l.cantidad_compra)
+                    if l.cantidad_compra is not None else 0,
                 }))
         storage = quote.almacenamiento.texto() if quote.almacenamiento else False
         today = fields.Date.context_today(self)

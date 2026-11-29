@@ -187,6 +187,18 @@ class TestSiatFlow(MiraSiatCommon):
         # Después de la contingencia se vuelve a emitir en línea.
         self.assertEqual(self._issue(self._move()).state, "valid")
 
+    def test_event_closed_same_second_has_positive_range(self):
+        # El SIN rechaza (981) un evento con inicio igual al fin.
+        event = self.env["mira.siat.event"].with_user(self.supervisor).create({
+            "pos_id": self.pos_a.id,
+            "event_type_id": self._item(self.company_a, "eventos_significativos").id,
+            "description": "Corte de internet",
+        })
+        event.action_start()
+        event.action_close()
+        self.assertLess(event.start_at, event.end_at)
+        self.assertLessEqual(event.end_at, fields.Datetime.now())
+
     def test_observed_package_is_reconciled_per_invoice(self):
         event = self.env["mira.siat.event"].with_user(self.supervisor).create({
             "pos_id": self.pos_a.id,

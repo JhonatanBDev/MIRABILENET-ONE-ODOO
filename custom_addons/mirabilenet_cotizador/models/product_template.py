@@ -13,13 +13,31 @@ class ProductTemplate(models.Model):
         string="Categoría del proveedor", index=True,
         help="Categoría de DigiCorp (nivel 2), por ejemplo CAMARAS IP. Con esto el producto "
              "entra al catálogo del cotizador.")
+    mirabilenet_cot_section = fields.Char(
+        string="Sección del proveedor", index=True,
+        help="Sección de DigiCorp (nivel 1), por ejemplo VIDEOVIGILANCIA o REDES.")
     mirabilenet_cot_subcategory = fields.Char(string="Subcategoría del proveedor")
+    mirabilenet_cot_supplier_sku = fields.Char(string="SKU interno de DigiCorp", copy=False)
+    mirabilenet_cot_warranty_days = fields.Integer(string="Garantía del proveedor (días)")
+    mirabilenet_cot_arrival = fields.Date(string="Próxima llegada al proveedor")
+    mirabilenet_cot_datasheet_url = fields.Char(string="Ficha técnica (PDF)")
     mirabilenet_cot_brand = fields.Char(string="Marca")
+    mirabilenet_cot_image_src = fields.Char(
+        string="Imagen en DigiCorp", copy=False,
+        help="URL de la foto del producto en DigiCorp; el conector la descarga a la imagen.")
+    mirabilenet_cot_image_loaded = fields.Char(
+        string="Imagen descargada de", copy=False,
+        help="URL de la última foto descargada. Si alguien cambia la imagen a mano, el "
+             "conector ya no la reemplaza.")
     mirabilenet_cot_cost_at = fields.Datetime(string="Costo actualizado el")
     mirabilenet_cot_stock = fields.Json(
         string="Stock del proveedor por ciudad",
         help="{ciudad: unidades}, sin contar el showroom. Lo llena el conector de DigiCorp. "
              "Vacío = sin verificar.")
+    mirabilenet_cot_stock_branch = fields.Json(
+        string="Stock del proveedor por sucursal",
+        help="{almacén de DigiCorp: unidades}, sin showroom. Con esto se prefiere armar la "
+             "cotización con lo que hay en una sola sucursal.")
     mirabilenet_cot_stock_total = fields.Integer(string="Stock del proveedor (total)")
     mirabilenet_cot_offer_bot = fields.Boolean(
         string="Ofrecer en el bot", help="El bot de WhatsApp puede mostrarlo y cotizarlo.")
@@ -51,3 +69,11 @@ class ProductTemplate(models.Model):
         if not isinstance(stock, dict):
             return None
         return int(stock.get(city) or 0)
+
+    def _mirabilenet_cot_stock_at_branch(self, branch):
+        """Stock en ese almacén de DigiCorp, o None si nunca se verificó por sucursal."""
+        self.ensure_one()
+        stock = self.mirabilenet_cot_stock_branch
+        if not isinstance(stock, dict):
+            return None
+        return int(stock.get(branch) or 0)
